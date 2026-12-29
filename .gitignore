@@ -1,0 +1,12 @@
+# Never publish local/secret state
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+.claude/settings.local.json
+
+# OS / tooling noise
+.DS_Store
+__pycache__/
+node_modules/
