@@ -1,45 +1,65 @@
 # Claude Skill Lab
 
-**I test popular Claude Code skills to see whether they actually make the agent better.**
-
-- There are plenty of "awesome skills" lists, and almost no measurements. I wanted numbers.
-- For each skill, two Claude Code sessions get the same request. One has the skill installed,
-  and the other is plain Claude Code.
-- A third session that built neither judges both. Then I look at them myself and say whether
-  I'd ship each one.
-
-## Results so far
-
-**One skill tested: ruflo helped, but not the way I expected.**
-
-<!-- LEADERBOARD:START -->
-### App building
-
-| Skill | Tested | Verdict | Judge's score (skill / plain) | My rating (skill / plain) | Time (skill / plain) | Tokens (skill / plain) | Write-up |
-|---|---|---|---|---|---|---|---|
-| ruflo | 2026-12-30 | skill helped | 8.1 / 7.0 | Yay / Yay | 6m42s / 5m38s (1.2x slower) | 2.8M / 1.2M | [Read it](https://github.com/skava31/skill-lab-ruflo) |
-<!-- LEADERBOARD:END -->
+**I test popular Claude Code skills against vanilla Claude Code to see whether they actually
+make the agent better.**
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/skava31/skill-lab-ruflo/main/images/scores-dark.svg">
-  <img alt="Radar chart of judge scores out of 10, ruflo vs plain Claude Code: works end to end 8 vs 6.5, code structure 8 vs 7.5, data safety 7.5 vs 8, validation and security 9 vs 6, tests 9 vs 6, UI 7 vs 8.5, process 8 vs 8" src="https://raw.githubusercontent.com/skava31/skill-lab-ruflo/main/images/scores-light.svg" width="520">
+  <source media="(prefers-color-scheme: dark)" srcset="images/scoreboard-dark.svg">
+  <img alt="Scoreboard: skills tested, how often the skill beat vanilla Claude Code, typical token use, and a win meter of helped, no difference and hurt" src="images/scoreboard-light.svg" width="680">
 </picture>
 
-- Ruflo built the sturdier app: it survived every bad request I sent, and the plain build
-  crashed on one malformed URL.
-- Plain Claude Code built the nicer app, with more features and a better UI, using less than half the
-  tokens.
-- The full story, with screenshots and code: [skill-lab-ruflo](https://github.com/skava31/skill-lab-ruflo).
-- Next skills to test are in [ROADMAP.md](ROADMAP.md).
+## What I've found so far
+
+**One skill in: it built sturdier code, at more than twice the tokens.**
+
+- For each skill, two Claude Code sessions get the same request. One has the skill installed,
+  and the other is vanilla Claude Code.
+- A third session that built neither scores both out of 10, runs their tests and throws bad
+  input at them. Then I look at both myself and say whether I'd ship each one.
+- The chart below fills in as I test more skills: each dot is one skill.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/quality-tokens-dark.svg">
+  <img alt="Chart of judge score change against token use, one dot per skill, with four zones: better and leaner, better but pricier, worse and leaner, worse and pricier" src="images/quality-tokens-light.svg" width="680">
+</picture>
+
+## Every skill tested
+
+**Newest first. Each name links to the full write-up, with screenshots and code.**
+
+<!-- LEADERBOARD:START -->
+
+| Skill | What it is | Verdict | Judge score vs vanilla | Tokens vs vanilla | Biggest finding |
+|---|---|---|---|---|---|
+| [ruflo](https://github.com/skava31/skill-lab-ruflo) | Multi-agent harness<br><sub>app building</sub> | ✅ Helped<br><sub>my call: Yay / Yay</sub> | +1.1 | 2.3x | Sturdier app with 3.5x the tests, but fewer features |
+
+<!-- LEADERBOARD:END -->
+
+- "Judge score vs vanilla" is the skill's score out of 10 minus vanilla Claude Code's.
+- "My call" is whether I'd ship each build: skill first, then vanilla.
+- Scores from different categories use different rubrics, so compare them within a category.
+
+## What keeps coming up
+
+**The habits worth copying from each skill, without installing it.**
+
+- Write the API spec first, then hand it to a separate tester agent (from
+  [ruflo](https://github.com/skava31/skill-lab-ruflo)). That one habit caught the bugs.
+- Heavy harnesses aren't worth it for small builds: ruflo added about 260 files, changed
+  global settings and used more than twice the tokens.
+- Patterns that hold across several skills go in [INSIGHTS.md](INSIGHTS.md).
 
 ## How each test works
 
 **Same request, same model, two clean folders, and a judge that built neither app.**
 
+<details>
+<summary>Show the steps</summary>
+
 ```mermaid
 flowchart LR
   A[Pick a skill and<br/>pin its version] --> B[Session with<br/>the skill]
-  A --> C[Plain Claude Code<br/>session]
+  A --> C[Vanilla Claude Code<br/>session]
   B --> D[Judge session:<br/>scores, runs tests,<br/>sends bad input]
   C --> D
   D --> E[I review both<br/>and rate them]
@@ -50,21 +70,13 @@ flowchart LR
   changes, and neither session can see the other.
 - Both folders start clean: my personal settings, skills and plugins are switched off, so the
   skill is the only difference.
-- The judge scores each build out of 10 against a rubric for that kind of task. For app builds
-  that's: does it work, code structure, data safety, input checks, tests, UI and process.
+- The judge scores each build against a rubric for that kind of task. For app builds that's:
+  does it work, code structure, data safety, input checks, tests, UI and process.
 - Time and tokens come from the session logs, never from what the model says about itself.
-- Every step and rule is in [METHODOLOGY.md](METHODOLOGY.md).
+- Every step and rule is in [METHODOLOGY.md](METHODOLOGY.md). What's next is in
+  [ROADMAP.md](ROADMAP.md).
 
-## What I'm learning
-
-**Every test ends with habits worth copying and ones to skip.**
-
-- From ruflo, worth copying: write the API spec first, then hand it to a separate tester agent.
-  That one habit caught the bugs.
-- From ruflo, worth skipping: a heavy harness for a small build. It added about 260 files,
-  changed global settings and used twice the tokens.
-- Patterns across skills will go in [INSIGHTS.md](INSIGHTS.md) once there's more than one
-  result to compare.
+</details>
 
 ## Limits
 

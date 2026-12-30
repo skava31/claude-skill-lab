@@ -9,19 +9,20 @@ the outcome?** The design borrows the basics of a controlled trial.
 - **Modes**:
   - **A/B** — two arms with identical starting state. The skill is installed project-locally
     in the `with-skill/` arm only. The same prompt runs in both arms in parallel sessions.
-  - **Solo** — no control arm; used when the skill's value is absolute rather than comparative
+  - **Solo** — no vanilla arm; used when the skill's value is absolute rather than comparative
     (e.g. "can it do the thing at all").
 - **The prompt** is written once and recorded verbatim before the run. Both arms get the same
   task line and the same run rules; only one line differs. The with-skill arm is told to use the
   skill's full workflow (a pilot showed a skill can sit unused otherwise, which tests nothing),
-  and the control arm is told to use no skills, plugins or MCP servers at all.
+  and the vanilla arm (vanilla Claude Code, no skill) is told to use no skills, plugins or MCP
+  servers at all.
 
 ## Isolation rules
 
 - Skills are installed **project-locally** (`.claude/skills/` inside the arm folder), never
-  globally, so nothing leaks into the control arm or other experiments.
+  globally, so nothing leaks into the vanilla arm or other experiments.
 - Each arm session's working directory is its own arm folder. It must not read the sibling
-  arm, and the control arm must not fetch or read the skill repo or its docs.
+  arm, and the vanilla arm must not fetch or read the skill repo or its docs.
 - **Clean slate:** both arms switch off everything personal on the machine (global
   instructions, personal skills, plugins, MCP servers), using project-local settings only.
   Anthropic's built-in skills stay on. The only difference between the arms is the skill.

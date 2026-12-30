@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="178" viewBox="0 0 680 178" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" role="img" aria-label="1 skills tested. Beat vanilla Claude Code in 1 of 1; no difference 0; hurt 0. Typical token use 2.3x.">
+<rect x="0" y="0" width="216" height="78" rx="8" fill="#161b22"/>
+<text x="16" y="28" font-size="13" fill="#9c9c9c">Skills tested</text>
+<text x="16" y="62" font-size="26" font-weight="600" fill="#efefef">1</text>
+<rect x="228" y="0" width="216" height="78" rx="8" fill="#161b22"/>
+<text x="244" y="28" font-size="13" fill="#9c9c9c">Beat vanilla Claude Code</text>
+<text x="244" y="62" font-size="26" font-weight="600" fill="#efefef">1 of 1</text>
+<rect x="456" y="0" width="216" height="78" rx="8" fill="#161b22"/>
+<text x="472" y="28" font-size="13" fill="#9c9c9c">Typical token use</text>
+<text x="472" y="62" font-size="26" font-weight="600" fill="#efefef">2.3x</text>
+<text x="0" y="112" font-size="13" fill="#9c9c9c">Win meter: did the skill beat vanilla Claude Code?</text>
+<rect x="0.0" y="122" width="680.0" height="22" rx="4" fill="#0aac23"/>
+<rect x="0" y="158" width="10" height="10" rx="2" fill="#0aac23"/>
+<text x="16" y="167" font-size="12" fill="#efefef">Helped 1</text>
+<rect x="100" y="158" width="10" height="10" rx="2" fill="#878787"/>
+<text x="116" y="167" font-size="12" fill="#efefef">No difference 0</text>
+<rect x="249" y="158" width="10" height="10" rx="2" fill="#dc3c3d"/>
+<text x="265" y="167" font-size="12" fill="#efefef">Hurt 0</text>
+</svg>
