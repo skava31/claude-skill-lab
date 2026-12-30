@@ -1,51 +1,82 @@
 # Claude Skill Lab
 
-**Controlled experiments on published Claude Code skills — does installing a skill actually make the agent better?**
+**I test popular Claude Code skills to see whether they actually make the agent better.**
 
-Everyone ships "awesome skills" lists. Almost nobody measures them. This lab runs each popular
-skill repo through a controlled comparison: two identical Claude Code sessions, the exact same
-prompt, one with the skill installed and one without. An independent judge session scores both
-against a fixed rubric, and I add a human rating after reviewing the outputs myself. Every run
-is screen-recorded.
+- There are plenty of "awesome skills" lists, and almost no measurements. I wanted numbers.
+- For each skill, two Claude Code sessions get the same request. One has the skill installed,
+  and the other is plain Claude Code.
+- A third session that built neither judges both. Then I look at them myself and say whether
+  I'd ship each one.
 
-## Leaderboard
+## Results so far
+
+**One skill tested: ruflo helped, but not the way I expected.**
 
 <!-- LEADERBOARD:START -->
-### app-building
+### App building
 
-| Date | Skill | AI: with / without | Human (Yay/Nay): with / without | Time: with / without | Tokens: with / without | Verdict | Repo |
+| Skill | Tested | Verdict | Judge's score (skill / plain) | My rating (skill / plain) | Time (skill / plain) | Tokens (skill / plain) | Write-up |
 |---|---|---|---|---|---|---|---|
-| 2026-12-30 | **ruflo** | 8.1 / 7.0 | Yay / Yay | 6m42s / 5m38s (1.2x slower) | 2.8M / 1.2M | skill helped | [skill-lab-ruflo](https://github.com/skava31/skill-lab-ruflo) |
+| ruflo | 2026-12-30 | skill helped | 8.1 / 7.0 | Yay / Yay | 6m42s / 5m38s (1.2x slower) | 2.8M / 1.2M | [Read it](https://github.com/skava31/skill-lab-ruflo) |
 <!-- LEADERBOARD:END -->
 
-Regenerated from the lab's results log by [`scripts/build_leaderboard.py`](scripts/build_leaderboard.py).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/skava31/skill-lab-ruflo/main/images/scores-dark.svg">
+  <img alt="Radar chart of judge scores out of 10, ruflo vs plain Claude Code: works end to end 8 vs 6.5, code structure 8 vs 7.5, data safety 7.5 vs 8, validation and security 9 vs 6, tests 9 vs 6, UI 7 vs 8.5, process 8 vs 8" src="https://raw.githubusercontent.com/skava31/skill-lab-ruflo/main/images/scores-light.svg" width="520">
+</picture>
 
-## How an experiment works
+- Ruflo built the sturdier app: it survived every bad request I sent, and the plain build
+  crashed on one malformed URL.
+- Plain Claude Code built the nicer app, with more features and a better UI, using less than half the
+  tokens.
+- The full story, with screenshots and code: [skill-lab-ruflo](https://github.com/skava31/skill-lab-ruflo).
+- Next skills to test are in [ROADMAP.md](ROADMAP.md).
 
-1. **Pin** the skill repo at a specific commit SHA and record the exact test prompt.
-2. **Isolate** two arms: `with-skill/` (skill installed project-locally) and `without-skill/`
-   (clean control). Neither arm can see the other; the control arm never reads the skill repo.
-3. **Run** the identical prompt in both arms in parallel sessions.
-4. **Judge** in a separate session — never the one that did the work — scoring each arm with a
-   weighted rubric for its category (for app builds: works, structure, data safety, validation,
-   tests, UI, process), with a verdict: `skill helped` / `skill hurt` / `no difference`, plus
-   learnings: what the skill did that's worth copying and what isn't.
-5. **Human rating** (Yay / Nay per arm, plus a note) added after my own review of the outputs — the ground truth column.
+## How each test works
 
-Full protocol: [METHODOLOGY.md](METHODOLOGY.md). What's being built next: [ROADMAP.md](ROADMAP.md).
+**Same request, same model, two clean folders, and a judge that built neither app.**
 
-## Experiment repos
+```mermaid
+flowchart LR
+  A[Pick a skill and<br/>pin its version] --> B[Session with<br/>the skill]
+  A --> C[Plain Claude Code<br/>session]
+  B --> D[Judge session:<br/>scores, runs tests,<br/>sends bad input]
+  C --> D
+  D --> E[I review both<br/>and rate them]
+  E --> F[Write-up repo<br/>for the skill]
+```
 
-Each tested skill gets its own repo — `skill-lab-<skill>` — containing both arms' full output,
-the experiment metadata, the judge's verdict, and a side-by-side comparison in its README.
-Links appear in the leaderboard as experiments land.
+- The skill is installed only inside its own test folder. Nothing global on my machine
+  changes, and neither session can see the other.
+- Both folders start clean: my personal settings, skills and plugins are switched off, so the
+  skill is the only difference.
+- The judge scores each build out of 10 against a rubric for that kind of task. For app builds
+  that's: does it work, code structure, data safety, input checks, tests, UI and process.
+- Time and tokens come from the session logs, never from what the model says about itself.
+- Every step and rule is in [METHODOLOGY.md](METHODOLOGY.md).
 
-## Insights
+## What I'm learning
 
-Cross-experiment patterns (when skills help, when they hurt, when they never fire) are
-collected in [INSIGHTS.md](INSIGHTS.md).
+**Every test ends with habits worth copying and ones to skip.**
+
+- From ruflo, worth copying: write the API spec first, then hand it to a separate tester agent.
+  That one habit caught the bugs.
+- From ruflo, worth skipping: a heavy harness for a small build. It added about 260 files,
+  changed global settings and used twice the tokens.
+- Patterns across skills will go in [INSIGHTS.md](INSIGHTS.md) once there's more than one
+  result to compare.
+
+## Limits
+
+**Each result is a single run, so read it as one data point.**
+
+- One run per side. A close result could flip on a rerun.
+- The judge is a model, and it can see which build had the skill.
+- I'm one reviewer, with my own taste in what's worth shipping.
 
 ## License
 
-My code and writeups: [MIT](LICENSE). The skills under test belong to their authors and are
-referenced by repo URL + commit SHA, never vendored here.
+**My code and write-ups are [MIT](LICENSE). The skills belong to their authors.**
+
+- Each write-up links to the skill at the exact version tested. Their code is never copied
+  here.

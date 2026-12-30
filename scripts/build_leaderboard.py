@@ -77,9 +77,9 @@ def build_table(rows: list[dict]) -> str:
 
     out: list[str] = []
     for cat in sorted(categories):
-        out.append(f"### {cat}")
+        out.append(f"### {cat.replace('-', ' ').capitalize()}")
         out.append("")
-        out.append(f"| Date | Skill | AI: with / without | Human (Yay/Nay): with / without | Time: with / without | Tokens: with / without | Verdict | Repo |")
+        out.append("| Skill | Tested | Verdict | Judge's score (skill / plain) | My rating (skill / plain) | Time (skill / plain) | Tokens (skill / plain) | Write-up |")
         out.append("|---|---|---|---|---|---|---|---|")
         for name, arm_rows in categories[cat]:
             by_arm = {r["arm"].strip(): r for r in arm_rows}
@@ -98,9 +98,9 @@ def build_table(rows: list[dict]) -> str:
                     time += f" ({ratio})"
                 toks = f"{tokens(by_arm.get('with-skill'))} / {tokens(by_arm.get('without-skill'))}"
             skill = name.removesuffix("-experiment")
-            repo = f"[skill-lab-{skill}](https://github.com/{GITHUB_USER}/skill-lab-{skill})"
+            repo = f"[Read it](https://github.com/{GITHUB_USER}/skill-lab-{skill})"
             verdict = first.get("verdict", "").strip() or "pending"
-            out.append(f"| {first.get('date','')} | **{skill}** | {ai} | {human} | {time} | {toks} | {verdict} | {repo} |")
+            out.append(f"| {skill} | {first.get('date','')} | {verdict} | {ai} | {human} | {time} | {toks} | {repo} |")
         out.append("")
     return "\n".join(out).rstrip()
 
