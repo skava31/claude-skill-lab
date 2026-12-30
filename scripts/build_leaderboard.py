@@ -29,6 +29,37 @@ def rating(row: dict, field: str) -> str:
     return (row or {}).get(field, "").strip() or "–"
 
 
+def seconds(row: dict | None) -> float | None:
+    try:
+        return float((row or {}).get("duration_sec", "").strip())
+    except ValueError:
+        return None
+
+
+def fmt_duration(row: dict | None) -> str:
+    s = seconds(row)
+    if s is None:
+        return "–"
+    m, sec = divmod(int(round(s)), 60)
+    return f"{m}m{sec:02d}s" if m else f"{sec}s"
+
+
+def tokens(row: dict | None) -> str:
+    try:
+        v = float((row or {}).get("tokens_total", "").strip())
+    except ValueError:
+        return "–"
+    return f"{v / 1e6:.1f}M" if v >= 1e6 else f"{v / 1e3:.0f}K" if v >= 1e3 else f"{v:.0f}"
+
+
+def duration_ratio(with_row: dict | None, without_row: dict | None) -> str:
+    w, wo = seconds(with_row), seconds(without_row)
+    if not w or not wo:
+        return ""
+    r = w / wo
+    return f"{r:.1f}x slower" if r > 1.05 else f"{1 / r:.1f}x faster" if r < 0.95 else "same"
+
+
 def build_table(rows: list[dict]) -> str:
     experiments: dict[str, list[dict]] = {}
     for r in rows:
@@ -48,21 +79,28 @@ def build_table(rows: list[dict]) -> str:
     for cat in sorted(categories):
         out.append(f"### {cat}")
         out.append("")
-        out.append("| Date | Skill | AI: with / without | Human: with / without | Verdict | Repo |")
-        out.append("|---|---|---|---|---|---|")
+        out.append(f"| Date | Skill | AI: with / without | Human (Yay/Nay): with / without | Time: with / without | Tokens: with / without | Verdict | Repo |")
+        out.append("|---|---|---|---|---|---|---|---|")
         for name, arm_rows in categories[cat]:
             by_arm = {r["arm"].strip(): r for r in arm_rows}
             first = arm_rows[0]
             if "solo" in by_arm:
                 ai = f"{rating(by_arm['solo'], 'ai_rating')} (solo)"
                 human = f"{rating(by_arm['solo'], 'human_rating')} (solo)"
+                time = f"{fmt_duration(by_arm['solo'])} (solo)"
+                toks = f"{tokens(by_arm['solo'])} (solo)"
             else:
                 ai = f"{rating(by_arm.get('with-skill'), 'ai_rating')} / {rating(by_arm.get('without-skill'), 'ai_rating')}"
                 human = f"{rating(by_arm.get('with-skill'), 'human_rating')} / {rating(by_arm.get('without-skill'), 'human_rating')}"
+                time = f"{fmt_duration(by_arm.get('with-skill'))} / {fmt_duration(by_arm.get('without-skill'))}"
+                ratio = duration_ratio(by_arm.get("with-skill"), by_arm.get("without-skill"))
+                if ratio:
+                    time += f" ({ratio})"
+                toks = f"{tokens(by_arm.get('with-skill'))} / {tokens(by_arm.get('without-skill'))}"
             skill = name.removesuffix("-experiment")
             repo = f"[skill-lab-{skill}](https://github.com/{GITHUB_USER}/skill-lab-{skill})"
             verdict = first.get("verdict", "").strip() or "pending"
-            out.append(f"| {first.get('date','')} | **{skill}** | {ai} | {human} | {verdict} | {repo} |")
+            out.append(f"| {first.get('date','')} | **{skill}** | {ai} | {human} | {time} | {toks} | {verdict} | {repo} |")
         out.append("")
     return "\n".join(out).rstrip()
 
