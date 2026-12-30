@@ -1,120 +1,132 @@
 #!/usr/bin/env python3
-"""Rebuild the leaderboard table in README.md from the lab's results.csv.
+"""Rebuild the hub README's scoreboard, summary chart and results table from the lab's data.
 
 Usage: python3 scripts/build_leaderboard.py [path/to/results.csv]
-Defaults to ../results.csv (the local lab bench), then data/results.csv.
+Reads results.csv (default ../results.csv, the local lab bench, then data/results.csv) and
+data/skills.csv (one row per skill: skill, what_it_is, finding). Writes:
+  - images/scoreboard-{light,dark}.svg       three number tiles + the win meter
+  - images/quality-tokens-{light,dark}.svg   one dot per A/B skill: score change vs token use
+  - the table between the LEADERBOARD markers in README.md
 """
 
 import csv
+import statistics
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import hub_charts  # noqa: E402
 
 HUB = Path(__file__).resolve().parent.parent
 START, END = "<!-- LEADERBOARD:START -->", "<!-- LEADERBOARD:END -->"
 GITHUB_USER = "skava31"
+VERDICTS = {"skill helped": "helped", "skill hurt": "hurt", "no difference": "no difference"}
+VERDICT_CELL = {"helped": "✅ Helped", "no difference": "➖ No difference", "hurt": "❌ Hurt"}
+MAX_ROWS = 10
 
 
 def find_csv() -> Path:
-    candidates = (
-        [Path(sys.argv[1])] if len(sys.argv) > 1
-        else [HUB.parent / "results.csv", HUB / "data" / "results.csv"]
-    )
+    candidates = ([Path(sys.argv[1])] if len(sys.argv) > 1
+                  else [HUB.parent / "results.csv", HUB / "data" / "results.csv"])
     for p in candidates:
         if p.exists():
             return p
     sys.exit(f"results.csv not found (looked at: {', '.join(map(str, candidates))})")
 
 
-def rating(row: dict, field: str) -> str:
-    return (row or {}).get(field, "").strip() or "–"
-
-
-def seconds(row: dict | None) -> float | None:
+def num(row: dict | None, field: str) -> float | None:
     try:
-        return float((row or {}).get("duration_sec", "").strip())
+        return float((row or {}).get(field, "").strip())
     except ValueError:
         return None
 
 
-def fmt_duration(row: dict | None) -> str:
-    s = seconds(row)
-    if s is None:
-        return "–"
-    m, sec = divmod(int(round(s)), 60)
-    return f"{m}m{sec:02d}s" if m else f"{sec}s"
-
-
-def tokens(row: dict | None) -> str:
-    try:
-        v = float((row or {}).get("tokens_total", "").strip())
-    except ValueError:
-        return "–"
-    return f"{v / 1e6:.1f}M" if v >= 1e6 else f"{v / 1e3:.0f}K" if v >= 1e3 else f"{v:.0f}"
-
-
-def duration_ratio(with_row: dict | None, without_row: dict | None) -> str:
-    w, wo = seconds(with_row), seconds(without_row)
-    if not w or not wo:
-        return ""
-    r = w / wo
-    return f"{r:.1f}x slower" if r > 1.05 else f"{1 / r:.1f}x faster" if r < 0.95 else "same"
-
-
-def build_table(rows: list[dict]) -> str:
-    experiments: dict[str, list[dict]] = {}
+def summarise(rows: list[dict], skills: dict[str, dict]) -> list[dict]:
+    """One summary per experiment, newest first."""
+    by_exp: dict[str, dict[str, dict]] = {}
     for r in rows:
-        experiments.setdefault(r["experiment"].strip(), []).append(r)
+        by_exp.setdefault(r["experiment"].strip(), {})[r["arm"].strip()] = r
+    out = []
+    for name, arms in by_exp.items():
+        first = next(iter(arms.values()))
+        skill = name.removesuffix("-experiment")
+        info = skills.get(skill, {})
+        w, wo = arms.get("with-skill"), arms.get("without-skill")
+        s = dict(skill=skill, date=first.get("date", "").strip(),
+                 category=(first.get("category") or "other").strip(),
+                 what=info.get("what_it_is", "").strip(), finding=info.get("finding", "").strip(),
+                 solo="solo" in arms, verdict=VERDICTS.get(first.get("verdict", "").strip().lower()),
+                 delta=None, ratio=None,
+                 human=" / ".join(filter(None, [(w or {}).get("human_rating", "").strip(),
+                                                (wo or {}).get("human_rating", "").strip()])))
+        a, b = num(w, "ai_rating"), num(wo, "ai_rating")
+        ta, tb = num(w, "tokens_total"), num(wo, "tokens_total")
+        if a is not None and b is not None:
+            s["delta"] = a - b
+        if ta and tb:
+            s["ratio"] = ta / tb
+        out.append(s)
+    return sorted(out, key=lambda s: s["date"], reverse=True)
 
-    if not experiments:
-        return "_No experiments published yet — the first one lands soon._"
 
-    # Group experiments by category so e.g. finance-trading skills read apart
-    # from app-building ones.
-    categories: dict[str, list[tuple[str, list[dict]]]] = {}
-    for name, arm_rows in experiments.items():
-        cat = (arm_rows[0].get("category") or "").strip() or "other"
-        categories.setdefault(cat, []).append((name, arm_rows))
+def stats(summaries: list[dict]) -> dict:
+    compared = [s for s in summaries if not s["solo"] and s["verdict"]]
+    counts = {k: sum(1 for s in compared if s["verdict"] == k) for k in ("helped", "no difference", "hurt")}
+    ratios = [s["ratio"] for s in compared if s["ratio"]]
+    typical = f"{statistics.median(ratios):.1f}x" if ratios else "–"
+    return dict(tested=len(summaries), compared=len(compared), counts=counts, typical_tokens=typical)
 
-    out: list[str] = []
-    for cat in sorted(categories):
-        out.append(f"### {cat.replace('-', ' ').capitalize()}")
+
+def build_table(summaries: list[dict]) -> str:
+    if not summaries:
+        return "_No experiments published yet. The first one lands soon._"
+    out = ["| Skill | What it is | Verdict | Judge score vs vanilla | Tokens vs vanilla | Biggest finding |",
+           "|---|---|---|---|---|---|"]
+    for s in summaries[:MAX_ROWS]:
+        link = f"[{s['skill']}](https://github.com/{GITHUB_USER}/skill-lab-{s['skill']})"
+        if s["solo"]:
+            verdict, delta, ratio = "Solo test", "–", "–"
+        else:
+            verdict = VERDICT_CELL.get(s["verdict"], "Pending")
+            delta = f"{s['delta']:+.1f}" if s["delta"] is not None else "–"
+            ratio = f"{s['ratio']:.1f}x" if s["ratio"] else "–"
+        if s["human"]:
+            verdict += f"<br><sub>my call: {s['human']}</sub>"
+        what = s["what"] + (f"<br><sub>{s['category'].replace('-', ' ')}</sub>" if s["category"] else "")
+        out.append(f"| {link} | {what} | {verdict} | {delta} | {ratio} | {s['finding'] or '–'} |")
+    if len(summaries) > MAX_ROWS:
         out.append("")
-        out.append("| Skill | Tested | Verdict | Judge's score (skill / plain) | My rating (skill / plain) | Time (skill / plain) | Tokens (skill / plain) | Write-up |")
-        out.append("|---|---|---|---|---|---|---|---|")
-        for name, arm_rows in categories[cat]:
-            by_arm = {r["arm"].strip(): r for r in arm_rows}
-            first = arm_rows[0]
-            if "solo" in by_arm:
-                ai = f"{rating(by_arm['solo'], 'ai_rating')} (solo)"
-                human = f"{rating(by_arm['solo'], 'human_rating')} (solo)"
-                time = f"{fmt_duration(by_arm['solo'])} (solo)"
-                toks = f"{tokens(by_arm['solo'])} (solo)"
-            else:
-                ai = f"{rating(by_arm.get('with-skill'), 'ai_rating')} / {rating(by_arm.get('without-skill'), 'ai_rating')}"
-                human = f"{rating(by_arm.get('with-skill'), 'human_rating')} / {rating(by_arm.get('without-skill'), 'human_rating')}"
-                time = f"{fmt_duration(by_arm.get('with-skill'))} / {fmt_duration(by_arm.get('without-skill'))}"
-                ratio = duration_ratio(by_arm.get("with-skill"), by_arm.get("without-skill"))
-                if ratio:
-                    time += f" ({ratio})"
-                toks = f"{tokens(by_arm.get('with-skill'))} / {tokens(by_arm.get('without-skill'))}"
-            skill = name.removesuffix("-experiment")
-            repo = f"[Read it](https://github.com/{GITHUB_USER}/skill-lab-{skill})"
-            verdict = first.get("verdict", "").strip() or "pending"
-            out.append(f"| {skill} | {first.get('date','')} | {verdict} | {ai} | {human} | {time} | {toks} | {repo} |")
-        out.append("")
-    return "\n".join(out).rstrip()
+        out.append(f"Showing the latest {MAX_ROWS} of {len(summaries)}.")
+    return "\n".join(out)
 
 
 def main() -> None:
     with open(find_csv(), newline="") as f:
         rows = [r for r in csv.DictReader(f) if any(v.strip() for v in r.values())]
+    skills_csv = HUB / "data" / "skills.csv"
+    skills = {}
+    if skills_csv.exists():
+        with open(skills_csv, newline="") as f:
+            skills = {r["skill"].strip(): r for r in csv.DictReader(f)}
+    summaries = summarise(rows, skills)
+    missing = [s["skill"] for s in summaries if not s["finding"]]
+    if missing:
+        print(f"warning: add a row to data/skills.csv for: {', '.join(missing)}")
+
+    st = stats(summaries)
+    points = [dict(skill=s["skill"], delta=s["delta"], ratio=s["ratio"], verdict=s["verdict"])
+              for s in summaries if not s["solo"] and s["delta"] is not None and s["ratio"]]
+    images = HUB / "images"
+    images.mkdir(exist_ok=True)
+    for name, theme in hub_charts.THEMES.items():
+        (images / f"scoreboard-{name}.svg").write_text(hub_charts.scoreboard(st, theme))
+        (images / f"quality-tokens-{name}.svg").write_text(hub_charts.quality_vs_tokens(points, theme))
 
     readme = HUB / "README.md"
-    text = readme.read_text()
-    head, rest = text.split(START, 1)
+    head, rest = readme.read_text().split(START, 1)
     _, tail = rest.split(END, 1)
-    readme.write_text(f"{head}{START}\n{build_table(rows)}\n{END}{tail}")
-    print(f"Leaderboard rebuilt: {len(rows)} result row(s).")
+    readme.write_text(f"{head}{START}\n\n{build_table(summaries)}\n\n{END}{tail}")
+    print(f"Hub rebuilt: {st['tested']} skill(s), {len(rows)} result row(s).")
 
 
 if __name__ == "__main__":

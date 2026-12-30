@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="360" viewBox="0 0 680 360" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" role="img" aria-label="Judge score change vs token use, one dot per skill: ruflo +1.1 points at 2.3x tokens (helped)">
+<rect x="70.0" y="16.0" width="295.0" height="147.0" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text x="78" y="34" font-size="12" text-anchor="start" fill="#9c9c9c">Better and leaner</text>
+<rect x="365.0" y="16.0" width="295.0" height="147.0" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text x="652" y="34" font-size="12" text-anchor="end" fill="#9c9c9c">Better but pricier</text>
+<rect x="70.0" y="163.0" width="295.0" height="147.0" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text x="78" y="300" font-size="12" text-anchor="start" fill="#9c9c9c">Worse and leaner</text>
+<rect x="365.0" y="163.0" width="295.0" height="147.0" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text x="652" y="300" font-size="12" text-anchor="end" fill="#9c9c9c">Worse and pricier</text>
+<line x1="70" y1="163.0" x2="660" y2="163.0" stroke="#9c9c9c" stroke-width="1"/>
+<line x1="365.0" y1="16" x2="365.0" y2="310" stroke="#9c9c9c" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="70.0" y="328" font-size="11" text-anchor="middle" fill="#9c9c9c">0.25x</text>
+<text x="217.5" y="328" font-size="11" text-anchor="middle" fill="#9c9c9c">0.5x</text>
+<text x="365.0" y="328" font-size="11" text-anchor="middle" fill="#9c9c9c">1x</text>
+<text x="512.5" y="328" font-size="11" text-anchor="middle" fill="#9c9c9c">2x</text>
+<text x="660.0" y="328" font-size="11" text-anchor="middle" fill="#9c9c9c">4x</text>
+<text x="62" y="265.0" font-size="11" text-anchor="end" fill="#9c9c9c">-2</text>
+<text x="62" y="167.0" font-size="11" text-anchor="end" fill="#9c9c9c">0</text>
+<text x="62" y="69.0" font-size="11" text-anchor="end" fill="#9c9c9c">+2</text>
+<text x="365.0" y="352" font-size="12" text-anchor="middle" fill="#9c9c9c">Tokens used, compared with vanilla Claude Code</text>
+<text x="14" y="163.0" font-size="12" text-anchor="middle" fill="#9c9c9c" transform="rotate(-90 14 163.0)">Judge score vs vanilla</text>
+<circle cx="539.9" cy="109.1" r="7" fill="#0aac23" stroke="#0d1117" stroke-width="2"/>
+<text x="551.9" y="107.1" font-size="13" font-weight="600" text-anchor="start" fill="#efefef">ruflo</text>
+<text x="551.9" y="122.1" font-size="11" text-anchor="start" fill="#9c9c9c">+1.1, 2.3x tokens</text>
+</svg>
