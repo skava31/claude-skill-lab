@@ -11,7 +11,11 @@ is screen-recorded.
 ## Leaderboard
 
 <!-- LEADERBOARD:START -->
-_No experiments published yet — the first one lands soon._
+### app-building
+
+| Date | Skill | AI: with / without | Human (Yay/Nay): with / without | Time: with / without | Tokens: with / without | Verdict | Repo |
+|---|---|---|---|---|---|---|---|
+| 2026-12-30 | **ruflo** | 8.1 / 7.0 | Yay / Yay | 6m42s / 5m38s (1.2x slower) | 2.8M / 1.2M | skill helped | [skill-lab-ruflo](https://github.com/skava31/skill-lab-ruflo) |
 <!-- LEADERBOARD:END -->
 
 Regenerated from the lab's results log by [`scripts/build_leaderboard.py`](scripts/build_leaderboard.py).
@@ -22,10 +26,11 @@ Regenerated from the lab's results log by [`scripts/build_leaderboard.py`](scrip
 2. **Isolate** two arms: `with-skill/` (skill installed project-locally) and `without-skill/`
    (clean control). Neither arm can see the other; the control arm never reads the skill repo.
 3. **Run** the identical prompt in both arms in parallel sessions.
-4. **Judge** in a separate session — never the one that did the work — scoring each arm out of
-   10 on completion, correctness, quality, and process, with a verdict:
-   `skill helped` / `skill hurt` / `no difference`.
-5. **Human rating** added after my own review of the outputs — the ground truth column.
+4. **Judge** in a separate session — never the one that did the work — scoring each arm with a
+   weighted rubric for its category (for app builds: works, structure, data safety, validation,
+   tests, UI, process), with a verdict: `skill helped` / `skill hurt` / `no difference`, plus
+   learnings: what the skill did that's worth copying and what isn't.
+5. **Human rating** (Yay / Nay per arm, plus a note) added after my own review of the outputs — the ground truth column.
 
 Full protocol: [METHODOLOGY.md](METHODOLOGY.md). What's being built next: [ROADMAP.md](ROADMAP.md).
 

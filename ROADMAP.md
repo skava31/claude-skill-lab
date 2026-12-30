@@ -15,7 +15,7 @@ What this lab is building, roughly in order. Checked items are live.
 - [x] Methodology doc with rubric and limitations
 - [x] Leaderboard generator (`scripts/build_leaderboard.py`)
 - [ ] GitHub Action that rebuilds the leaderboard on push
-- [ ] Ratings chart: helped/hurt/no-difference over time, AI-vs-human rating scatter
+- [ ] Ratings chart: helped/hurt/no-difference over time, AI score vs human Yay/Nay
 - [ ] `INSIGHTS.md` with cross-experiment patterns (updated as patterns emerge)
 - [ ] GitHub Pages leaderboard site (once 5+ experiments are in)
 - [ ] A release tag per published experiment, so the cadence is visible
