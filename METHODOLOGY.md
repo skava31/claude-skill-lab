@@ -3,12 +3,17 @@
 The goal is a fair, repeatable answer to one question per experiment: **did this skill change
 the outcome?** The design borrows the basics of a controlled trial.
 
+**Scope: one good prompt, one session.** This isn't a full evaluation of a skill. Each session
+gets one prompt and runs to the end with no follow-ups, and the test shows how far that one
+prompt gets you with the skill. An experiment has at most 3 sessions (with-skill, without-skill
+and a pitch run), run one after another.
+
 ## Design
 
 - **Unit of study**: one published Claude Code skill repo, pinned at a specific commit SHA.
 - **Modes**:
   - **A/B (head-to-head)** — two arms with identical starting state, except what's installed.
-    The same prompt runs in both arms in parallel sessions. The opponent is either **vanilla
+    The same prompt runs in both arms, one session after the other. The opponent is either **vanilla
     Claude Code** (the skill in `with-skill/`, nothing in `without-skill/`) or **another skill
     repo** (one skill in each arm, both cleaned the same way).
   - **Solo** — one session, no comparison. The questions are whether the skill did the job
@@ -71,19 +76,24 @@ Does the skill do what its own README says? Every experiment answers this, head-
 
 1. **Before the run**, I quote the skill's 3 to 5 biggest claims word for word, linked at the
    pinned commit. For each one I write down the test, what counts as "held", and what will
-   cover it: the main run, a short extra pitch run, or nothing (it needs many sessions, scale or
-   a benchmark rig, or it's pure marketing).
+   cover it: the main run, the pitch run, or nothing. Claims one session can't show (several
+   sessions, weeks of use, scale, a benchmark rig, or pure marketing) are listed as out of scope
+   for one prompt, and not rated.
 2. **The main task is picked for the category first.** It is never bent towards the skill's
-   claims, or the head-to-head would be rigged. If some claims need a different task, a separate
-   pitch run handles just those, after the head-to-head is done.
-3. **The judge rates each claim** ✅ held, ⚠️ partly, ❌ didn't hold or ➖ couldn't test, with one
+   claims, or the head-to-head would be rigged. If some claims need a different task, one pitch
+   session handles them, after the head-to-head is done. Its prompt is the skill at its best:
+   one realistic task, written together with the claims' tests so it reaches as many as it can,
+   and it may name the skill's features. A claim about memory or learning is checked inside that
+   session where it can be: one step stores something through the skill and a later step has to
+   get it back. That shows the mechanism, not learning across sessions, and the write-up says so.
+3. **The judge rates each claim** ✅ held, ⚠️ partly, ❌ didn't hold or ➖ out of scope, with one
    sentence of measured evidence: installed files, test runs, transcripts, `file:line`. What the
    model or the skill says about itself doesn't count.
 4. **The claims are published before the run.** The list goes to the experiment repo first, so
    its commit time shows nothing was changed after seeing the results.
 5. **A ❌ needs evidence anyone can check:** a `file:line`, or a tally under `evidence/` in the
-   experiment repo (for example tool calls per agent, counted from the transcripts). Otherwise a
-   second run has to confirm it, or the claim is rated ⚠️ or ➖ instead.
+   experiment repo (for example tool calls per agent, counted from the transcripts). Otherwise
+   it's rated ⚠️. No extra session is run to confirm it.
 6. **The pitch label** averages the testable claims (held 1, partly 0.5, didn't 0): 0.9 or more
    is Real, 0.7 Mostly real, 0.4 Mixed, 0.2 Mostly hype, below that Hype. Fewer than two testable
    claims is "Not enough to tell". Claims picked after a run are marked that way.
@@ -139,6 +149,7 @@ is not captured; such features are called out in each experiment's notes.
 - **n=1 per arm** per experiment: a single run, not a distribution. Agent runs are
   stochastic; a verdict is evidence, not proof. (Repeat runs for close calls are on the
   roadmap.)
-- The judge is itself a model and sees which arm is which; the rubric and the human rating
-  exist to keep it honest.
-- Skills are tested on one task each — a skill that loses on one prompt may win on another.
+- The judge is itself a model. It scores head-to-head builds blind (all but the process score),
+  and the rubric and the human rating exist to keep it honest.
+- Skills are tested on one task each, with one prompt per session — a skill that loses on one
+  prompt may win on another, and claims that need several sessions are out of scope.

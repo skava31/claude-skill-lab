@@ -23,7 +23,8 @@ MARKERS = {"HEAD2HEAD": "head-to-head", "PITCH": "pitch"}
 GITHUB_USER = "skava31"
 VERDICTS = {"skill helped": "helped", "skill hurt": "hurt", "no difference": "no difference"}
 VERDICT_CELL = {"helped": "✅ Helped", "no difference": "➖ No difference", "hurt": "❌ Hurt"}
-CLAIM_ICON = {"held": "✅", "partly": "⚠️", "didnt": "❌", "untested": "➖"}
+CLAIM_ICON = {"held": "✅", "partly": "⚠️", "didnt": "❌", "out-of-scope": "➖"}
+LEGACY_RESULTS = {"untested": "out-of-scope"}  # older claims.csv rows
 CLAIM_SCORE = {"held": 1.0, "partly": 0.5, "didnt": 0.0}
 LABELS = ((0.9, "Real"), (0.7, "Mostly real"), (0.4, "Mixed"), (0.2, "Mostly hype"), (0.0, "Hype"))
 BUCKET = {"Real": "lived up", "Mostly real": "lived up", "Mixed": "mixed", "Mostly hype": "hype", "Hype": "hype"}
@@ -162,6 +163,8 @@ def main() -> None:
     results = read_csv(find_results())
     experiments = read_csv(HUB / "data" / "experiments.csv")
     claims = read_csv(HUB / "data" / "claims.csv")
+    for c in claims:
+        c["result"] = LEGACY_RESULTS.get(c["result"], c["result"])
     h2h, pitch = build(results, experiments, claims)
 
     vanilla = [s for s in h2h if s["e"]["mode"] == "ab-vanilla" and s["verdict"]]

@@ -60,9 +60,9 @@ but they sit on top of Claude Code's own sub-agents.**
 - "Score" is the judge's score out of 10 for what the skill built. The ⭐ count next to each
   skill is its GitHub stars on the day of the test.
 - "Claims held" counts the claims I could test that fully held. The hype meter above shows the
-  rest: partly held, didn't hold, or couldn't be tested.
-- The pitch label goes from Real to Hype, based on the claims I could test. Claims one run
-  can't reach are shown but don't count.
+  rest: partly held, didn't hold, or out of scope for one prompt.
+- The pitch label goes from Real to Hype, based on the claims I could test. Claims one session
+  can't show are marked out of scope and don't count.
 - "Worth it?" is the bottom line. "Footprint" is the files the install added and the places
   outside its folder it wrote to.
 
@@ -79,7 +79,7 @@ but they sit on top of Claude Code's own sub-agents.**
 
 ## How each test works
 
-**Claims written down first, clean folders, and a judge that built nothing.**
+**One good prompt per session, claims written down first, clean folders, and a judge that built nothing.**
 
 <details>
 <summary>Show the steps</summary>
@@ -94,11 +94,13 @@ flowchart LR
   E --> F[Write-up repo<br/>for the skill]
 ```
 
-- Head-to-head tests run two sessions on the same request. Solo tests run one, with no
-  comparison.
+- Not a full evaluation: each session gets one prompt and runs to the end with no follow-ups.
+  The test shows how far one good prompt gets you with the skill.
+- Head-to-head tests run two sessions on the same request, one after the other. Solo tests run
+  one, with no comparison. Never more than 3 sessions, counting the pitch run.
 - Before the run, I quote 3 to 5 claims from the skill's README, write down what would count
   as "held", and publish the list. The commit time shows the goalposts didn't move. If the main
-  request can't reach a claim, a short extra run tests just that.
+  request can't reach a claim, one pitch session gives the skill one prompt aimed at its claims.
 - The skill is installed only inside its own test folder. Nothing global on my machine
   changes, and no session can see another.
 - Every folder starts clean: my personal settings, skills and plugins are switched off, so the
@@ -107,8 +109,7 @@ flowchart LR
   does it work, code structure, data safety, input checks, tests, UI and process. In a
   head-to-head it scores blind first: it gets the two builds as "x" and "y", without the skill's
   files, and only learns which is which before scoring process.
-- A claim only gets ❌ if the evidence is in the write-up for anyone to check, or a second run
-  confirms it.
+- A claim only gets ❌ if the evidence is in the write-up for anyone to check.
 - Time and tokens come from the session logs, never from what the model says about itself.
 - Every step and rule is in [METHODOLOGY.md](METHODOLOGY.md). What's next is in
   [ROADMAP.md](ROADMAP.md).
