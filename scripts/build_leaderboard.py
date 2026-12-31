@@ -27,6 +27,7 @@ CLAIM_ICON = {"held": "✅", "partly": "⚠️", "didnt": "❌", "untested": "�
 CLAIM_SCORE = {"held": 1.0, "partly": 0.5, "didnt": 0.0}
 LABELS = ((0.9, "Real"), (0.7, "Mostly real"), (0.4, "Mixed"), (0.2, "Mostly hype"), (0.0, "Hype"))
 BUCKET = {"Real": "lived up", "Mostly real": "lived up", "Mixed": "mixed", "Mostly hype": "hype", "Hype": "hype"}
+WORTH_CELL = {"install": "✅ Install it", "steal": "💡 Steal the habit", "skip": "❌ Skip it"}
 MAX_ROWS = 10
 
 
@@ -66,7 +67,16 @@ def pitch_label(claims: list[dict]) -> tuple[str, dict]:
 
 def link(e: dict) -> str:
     repo = e.get("repo") or f"skill-lab-{e['skill']}"
-    return f"[{e['skill']}](https://github.com/{GITHUB_USER}/{repo})"
+    stars = f"<br><sub>{e['stars_at_test']} ⭐</sub>" if e.get("stars_at_test") else ""
+    return f"[{e['skill']}](https://github.com/{GITHUB_USER}/{repo}){stars}"
+
+
+def footprint(e: dict) -> str:
+    files, writes = e.get("files_added", ""), e.get("global_writes", "")
+    if not files and not writes:
+        return ""
+    parts = [f"{files} files" if files else "", f"{writes} global writes" if writes not in ("", "0") else "no global writes"]
+    return "<br><sub>" + ", ".join(p for p in parts if p) + "</sub>"
 
 
 def build(results: list[dict], experiments: list[dict], claims: list[dict]):
@@ -133,15 +143,16 @@ def h2h_table(rows: list[dict]) -> str:
 def pitch_table(rows: list[dict]) -> str:
     if not rows:
         return "_None yet._"
-    out = ["| Skill | What it is | Did the job | Claims | Pitch | Biggest finding |",
-           "|---|---|---|---|---|---|"]
+    out = ["| Skill | What it is | Did the job | Claims | Pitch | Worth it? | Biggest finding |",
+           "|---|---|---|---|---|---|---|"]
     for s in rows[:MAX_ROWS]:
         e, c = s["e"], s["counts"]
         what = e.get("what_it_is", "") + (f"<br><sub>{s['category']}</sub>" if s["category"] else "")
         job = f"{s['score']:.1f} / 10" if s["score"] is not None else "–"
         claims = " ".join(f"{CLAIM_ICON[k]} {c[k]}" for k in hub_charts.CLAIM_ORDER if c[k]) or "–"
         label = f"**{s['label']}**" + ("<br><sub>claims checked after the run</sub>" if s["after"] else "")
-        out.append(f"| {link(e)} | {what} | {job} | {claims} | {label} | {e.get('pitch_finding') or '–'} |")
+        worth = WORTH_CELL.get(e.get("worth_it", ""), "Pending") + footprint(e)
+        out.append(f"| {link(e)} | {what} | {job} | {claims} | {label} | {worth} | {e.get('pitch_finding') or '–'} |")
     if len(rows) > MAX_ROWS:
         out += ["", f"Showing the latest {MAX_ROWS} of {len(rows)}."]
     return "\n".join(out)
@@ -158,7 +169,9 @@ def main() -> None:
     stats = dict(tested=len({e["skill"] for e in experiments}), compared=len(vanilla),
                  counts={k: sum(1 for s in vanilla if s["verdict"] == k) for k in ("helped", "no difference", "hurt")},
                  pitched=len(pitched),
-                 pitch={k: sum(1 for s in pitched if BUCKET[s["label"]] == k) for k in hub_charts.PITCH_BUCKETS})
+                 pitch={k: sum(1 for s in pitched if BUCKET[s["label"]] == k) for k in hub_charts.PITCH_BUCKETS},
+                 worth=sum(1 for e in experiments if e.get("worth_it") == "install"),
+                 called=sum(1 for e in experiments if e.get("worth_it") in WORTH_CELL))
     points = [dict(skill=s["e"]["skill"], delta=s["delta"], ratio=s["ratio"], verdict=s["verdict"])
               for s in vanilla if s["delta"] is not None and s["ratio"]]
     meter = [dict(skill=s["e"]["skill"], label=s["label"], counts=s["counts"]) for s in pitch if sum(s["counts"].values())]

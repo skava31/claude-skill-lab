@@ -1,2 +1,2 @@
-experiment,skill,mode,opponent,what_it_is,finding,pitch_finding,repo,pitch_run
-ruflo,ruflo,ab-vanilla,,Multi-agent harness,"Sturdier app with 3.5x the tests, but fewer features","Its swarm never did the work: Claude Code's own sub-agents did",skill-lab-ruflo,reused
+experiment,skill,mode,opponent,what_it_is,finding,pitch_finding,repo,pitch_run,stars_at_test,worth_it,files_added,global_writes
+ruflo,ruflo,ab-vanilla,,Multi-agent harness,"Sturdier app with 3.5x the tests, but fewer features","Its swarm never did the work: Claude Code's own sub-agents did",skill-lab-ruflo,reused,85.6k,steal,262,6
