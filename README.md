@@ -86,10 +86,12 @@ but they sit on top of Claude Code's own sub-agents.**
 
 ```mermaid
 flowchart LR
-  A[Pick a skill, pin its version,<br/>quote its claims] --> B[Session with<br/>the skill]
+  A[Pick a skill, pin its version,<br/>pick a task it's built for,<br/>quote its claims] --> B[Session with<br/>the skill]
   A -. head-to-head only .-> C[Opponent session:<br/>vanilla or another skill]
-  B --> D[Judge session:<br/>scores, runs tests,<br/>checks each claim]
+  A -. if a claim needs it .-> P[Pitch session:<br/>one prompt aimed<br/>at its claims]
+  B --> D[Judge session:<br/>checks the skill was used,<br/>scores, runs tests,<br/>checks each claim]
   C --> D
+  P --> D
   D --> E[I review and<br/>rate the builds]
   E --> F[Write-up repo<br/>for the skill]
 ```
@@ -98,6 +100,8 @@ flowchart LR
   The test shows how far one good prompt gets you with the skill.
 - Head-to-head tests run two sessions on the same request, one after the other. Solo tests run
   one, with no comparison. Never more than 3 sessions, counting the pitch run.
+- The task comes from the skill's own repo: one request its users would actually make, not a
+  generic one, that vanilla Claude Code can attempt too. I approve it before anything else.
 - Before the run, I quote 3 to 5 claims from the skill's README, write down what would count
   as "held", and publish the list. The commit time shows the goalposts didn't move. If the main
   request can't reach a claim, one pitch session gives the skill one prompt aimed at its claims.

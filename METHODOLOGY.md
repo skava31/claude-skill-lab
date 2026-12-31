@@ -19,6 +19,10 @@ and a pitch run), run one after another.
   - **Solo** — one session, no comparison. The questions are whether the skill did the job
     (scored on the category rubric) and whether it lived up to its pitch.
 - **Every experiment gets a pitch check**, in either mode (see *Pitch check* below).
+- **The task** is picked for the skill, not generic: after reading the skill's repo, the setup
+  session recommends one request in the skill's sweet spot (ideally one its README shows), that
+  the opponent can attempt too, finishes in one session and can be scored. I approve it before
+  the claims are written.
 - **The prompt** is written once and recorded verbatim before the run. Both arms get the same
   task line and the same run rules; only one line differs. The with-skill arm is told to use the
   skill's full workflow (a pilot showed a skill can sit unused otherwise, which tests nothing),
@@ -89,7 +93,8 @@ Does the skill do what its own README says? Every experiment answers this, head-
 3. **The judge rates each claim** ✅ held, ⚠️ partly, ❌ didn't hold or ➖ out of scope, with one
    sentence of measured evidence: installed files, test runs, transcripts, `file:line`. What the
    model or the skill says about itself doesn't count.
-4. **The claims are published before the run.** The list goes to the experiment repo first, so
+4. **The claims are published before the run.** I check the list first (I can drop a claim or
+   change a test, never a quote). Then it goes to the experiment repo, so
    its commit time shows nothing was changed after seeing the results.
 5. **A ❌ needs evidence anyone can check:** a `file:line`, or a tally under `evidence/` in the
    experiment repo (for example tool calls per agent, counted from the transcripts). Otherwise
@@ -129,8 +134,10 @@ change to a published result goes in [CORRECTIONS.md](CORRECTIONS.md).
 
 Per arm, per run: date, skill repo + commit SHA, mode, arm, model, prompt, measured
 wall-clock duration in seconds (read from the session transcript, from the run prompt to the end
-of that turn, so skill overhead is included and the model never self-reports it), whether the skill
-actually fired, total and output tokens, AI rating + summary, verdict, pitch label, Worth it?
+of that turn, so skill overhead is included and the model never self-reports it; if the session
+asked a question, the one allowed reply's turn is added and the wait left out), whether the skill
+was installed, loaded and actually fired (checked first, from the transcripts: a run where it
+didn't is redone, not scored), total and output tokens, AI rating + summary, verdict, pitch label, Worth it?
 call, human rating + notes, and the one clip-worthy moment for the video. A pitch run gets its
 own row.
 
