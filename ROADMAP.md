@@ -31,7 +31,20 @@ What this lab is building, roughly in order. Checked items are live.
 - [ ] A release tag per published experiment, so the cadence is visible
 - [ ] Repeat runs for close verdicts (addresses the n=1 limitation)
 
+## Video (a "Hype vs Reality" series)
+
+- [ ] Video playbook: the story beats (the hype, the setup, the race, the reveal, claim by
+      claim, Worth it?), a shot list for each phase, a long YouTube cut and short vertical cuts,
+      captions, and the thumbnail and title pattern
+- [ ] Video visuals: a claim card for each claim (the quote plus a verdict stamp), and vertical
+      9:16 versions of the scoreboard and verdict
+- [ ] Brand: the series name, tagline and look, carried into this README and every experiment
+      repo
+- [ ] Links between videos and repos: a "Watch the video" line at the top of each experiment
+      README, a channel link here, and a link back to the repo in each video's description
+- [ ] ruflo: send its author a right-of-reply note at least 7 days before the ruflo video goes
+      out, and link any reply
+
 ## Profile
 
 - [ ] Pin this repo + profile README positioning the lab
-- [ ] Cross-link GitHub ↔ YouTube in both directions
