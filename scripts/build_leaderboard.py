@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Rebuild the hub README's scoreboard, summary chart and results table from the lab's data.
+"""Rebuild the hub README's scoreboard, charts and both results tables from the lab's data.
 
 Usage: python3 scripts/build_leaderboard.py [path/to/results.csv]
-Reads results.csv (default ../results.csv, the local lab bench, then data/results.csv) and
-data/skills.csv (one row per skill: skill, what_it_is, finding). Writes:
-  - images/scoreboard-{light,dark}.svg       three number tiles + the win meter
-  - images/quality-tokens-{light,dark}.svg   one dot per A/B skill: score change vs token use
-  - the table between the LEADERBOARD markers in README.md
+Reads results.csv (default ../results.csv, the local lab bench, then data/results.csv),
+data/experiments.csv (one row per skill per experiment) and data/claims.csv (one row per claim).
+Writes:
+  - images/scoreboard-{light,dark}.svg       three tiles, the win meter and the pitch meter
+  - images/quality-tokens-{light,dark}.svg   one dot per head-to-head vs vanilla
+  - images/hype-meter-{light,dark}.svg       one bar per skill: its claims held, partly, ...
+  - the tables between the HEAD2HEAD and PITCH markers in README.md
 """
 
 import csv
-import statistics
 import sys
 from pathlib import Path
 
@@ -18,14 +19,26 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hub_charts  # noqa: E402
 
 HUB = Path(__file__).resolve().parent.parent
-START, END = "<!-- LEADERBOARD:START -->", "<!-- LEADERBOARD:END -->"
+MARKERS = {"HEAD2HEAD": "head-to-head", "PITCH": "pitch"}
 GITHUB_USER = "skava31"
 VERDICTS = {"skill helped": "helped", "skill hurt": "hurt", "no difference": "no difference"}
 VERDICT_CELL = {"helped": "✅ Helped", "no difference": "➖ No difference", "hurt": "❌ Hurt"}
+CLAIM_ICON = {"held": "✅", "partly": "⚠️", "didnt": "❌", "untested": "➖"}
+CLAIM_SCORE = {"held": 1.0, "partly": 0.5, "didnt": 0.0}
+LABELS = ((0.9, "Real"), (0.7, "Mostly real"), (0.4, "Mixed"), (0.2, "Mostly hype"), (0.0, "Hype"))
+BUCKET = {"Real": "lived up", "Mostly real": "lived up", "Mixed": "mixed", "Mostly hype": "hype", "Hype": "hype"}
 MAX_ROWS = 10
 
 
-def find_csv() -> Path:
+def read_csv(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    with open(path, newline="") as f:
+        return [{k: (v or "").strip() for k, v in r.items()} for r in csv.DictReader(f)
+                if any((v or "").strip() for v in r.values())]
+
+
+def find_results() -> Path:
     candidates = ([Path(sys.argv[1])] if len(sys.argv) > 1
                   else [HUB.parent / "results.csv", HUB / "data" / "results.csv"])
     for p in candidates:
@@ -36,97 +49,137 @@ def find_csv() -> Path:
 
 def num(row: dict | None, field: str) -> float | None:
     try:
-        return float((row or {}).get(field, "").strip())
+        return float((row or {}).get(field, ""))
     except ValueError:
         return None
 
 
-def summarise(rows: list[dict], skills: dict[str, dict]) -> list[dict]:
-    """One summary per experiment, newest first."""
-    by_exp: dict[str, dict[str, dict]] = {}
-    for r in rows:
-        by_exp.setdefault(r["experiment"].strip(), {})[r["arm"].strip()] = r
-    out = []
-    for name, arms in by_exp.items():
-        first = next(iter(arms.values()))
-        skill = name.removesuffix("-experiment")
-        info = skills.get(skill, {})
-        w, wo = arms.get("with-skill"), arms.get("without-skill")
-        s = dict(skill=skill, date=first.get("date", "").strip(),
-                 category=(first.get("category") or "other").strip(),
-                 what=info.get("what_it_is", "").strip(), finding=info.get("finding", "").strip(),
-                 solo="solo" in arms, verdict=VERDICTS.get(first.get("verdict", "").strip().lower()),
-                 delta=None, ratio=None,
-                 human=" / ".join(filter(None, [(w or {}).get("human_rating", "").strip(),
-                                                (wo or {}).get("human_rating", "").strip()])))
-        a, b = num(w, "ai_rating"), num(wo, "ai_rating")
-        ta, tb = num(w, "tokens_total"), num(wo, "tokens_total")
-        if a is not None and b is not None:
-            s["delta"] = a - b
-        if ta and tb:
-            s["ratio"] = ta / tb
-        out.append(s)
-    return sorted(out, key=lambda s: s["date"], reverse=True)
+def pitch_label(claims: list[dict]) -> tuple[str, dict]:
+    """The rubric in docs/rubrics/claims.md: average over testable claims only."""
+    counts = {k: sum(1 for c in claims if c["result"] == k) for k in hub_charts.CLAIM_ORDER}
+    scores = [CLAIM_SCORE[c["result"]] for c in claims if c["result"] in CLAIM_SCORE]
+    if len(scores) < 2:
+        return "Not enough to tell", counts
+    avg = sum(scores) / len(scores)
+    return next(label for floor, label in LABELS if avg >= floor), counts
 
 
-def stats(summaries: list[dict]) -> dict:
-    compared = [s for s in summaries if not s["solo"] and s["verdict"]]
-    counts = {k: sum(1 for s in compared if s["verdict"] == k) for k in ("helped", "no difference", "hurt")}
-    ratios = [s["ratio"] for s in compared if s["ratio"]]
-    typical = f"{statistics.median(ratios):.1f}x" if ratios else "–"
-    return dict(tested=len(summaries), compared=len(compared), counts=counts, typical_tokens=typical)
+def link(e: dict) -> str:
+    repo = e.get("repo") or f"skill-lab-{e['skill']}"
+    return f"[{e['skill']}](https://github.com/{GITHUB_USER}/{repo})"
 
 
-def build_table(summaries: list[dict]) -> str:
-    if not summaries:
-        return "_No experiments published yet. The first one lands soon._"
-    out = ["| Skill | What it is | Verdict | Judge score vs vanilla | Tokens vs vanilla | Biggest finding |",
-           "|---|---|---|---|---|---|"]
-    for s in summaries[:MAX_ROWS]:
-        link = f"[{s['skill']}](https://github.com/{GITHUB_USER}/skill-lab-{s['skill']})"
-        if s["solo"]:
-            verdict, delta, ratio = "Solo test", "–", "–"
-        else:
+def build(results: list[dict], experiments: list[dict], claims: list[dict]):
+    arms: dict[str, dict[str, dict]] = {}
+    for r in results:
+        arms.setdefault(r["experiment"], {})[r["arm"]] = r
+    known = {e["experiment"] for e in experiments}
+    missing = sorted(set(arms) - known)
+    if missing:
+        print(f"warning: add rows to data/experiments.csv for: {', '.join(missing)}")
+
+    h2h, pitch = [], []
+    for e in experiments:
+        runs = arms.get(e["experiment"], {})
+        first = next(iter(runs.values()), {})
+        date, category = first.get("date", ""), first.get("category", "").replace("-", " ")
+        if e["mode"] in ("ab-vanilla", "ab-skill"):
+            mine = runs.get("with-skill") or runs.get(e["skill"])
+            theirs = runs.get("without-skill") or runs.get(e.get("opponent", ""))
+            a, b = num(mine, "ai_rating"), num(theirs, "ai_rating")
+            ta, tb = num(mine, "tokens_total"), num(theirs, "tokens_total")
+            raw = (mine or first).get("verdict", "").lower()
+            if e["mode"] == "ab-vanilla":
+                verdict = VERDICTS.get(raw)
+            else:
+                verdict = "won" if raw == f"{e['skill']} won".lower() else "tie" if raw == "tie" else "lost" if raw else None
+            human = " / ".join(filter(None, [(mine or {}).get("human_rating", ""), (theirs or {}).get("human_rating", "")]))
+            h2h.append(dict(e=e, date=date, category=category, verdict=verdict, human=human,
+                            delta=(a - b) if a is not None and b is not None else None,
+                            ratio=(ta / tb) if ta and tb else None))
+        job = runs.get("solo") or runs.get("with-skill") or runs.get(e["skill"])
+        mine_claims = [c for c in claims if c["experiment"] == e["experiment"] and c["skill"] == e["skill"]]
+        label, counts = pitch_label(mine_claims) if mine_claims else ("Pending", {k: 0 for k in hub_charts.CLAIM_ORDER})
+        pitch.append(dict(e=e, date=date, category=category, score=num(job, "ai_rating"), label=label,
+                          counts=counts, after=any(c.get("preregistered") == "no" for c in mine_claims)))
+    h2h.sort(key=lambda s: s["date"], reverse=True)
+    pitch.sort(key=lambda s: s["date"], reverse=True)
+    return h2h, pitch
+
+
+def h2h_table(rows: list[dict]) -> str:
+    if not rows:
+        return "_None yet._"
+    out = ["| Skill | Against | What it is | Verdict | Judge score vs opponent | Tokens vs opponent | Biggest finding |",
+           "|---|---|---|---|---|---|---|"]
+    for s in rows[:MAX_ROWS]:
+        e = s["e"]
+        against = "vanilla Claude Code" if e["mode"] == "ab-vanilla" else e.get("opponent", "–")
+        if e["mode"] == "ab-vanilla":
             verdict = VERDICT_CELL.get(s["verdict"], "Pending")
-            delta = f"{s['delta']:+.1f}" if s["delta"] is not None else "–"
-            ratio = f"{s['ratio']:.1f}x" if s["ratio"] else "–"
+        else:
+            verdict = {"won": "🏆 Won", "tie": "➖ Tie", "lost": "Lost"}.get(s["verdict"], "Pending")
         if s["human"]:
             verdict += f"<br><sub>my call: {s['human']}</sub>"
-        what = s["what"] + (f"<br><sub>{s['category'].replace('-', ' ')}</sub>" if s["category"] else "")
-        out.append(f"| {link} | {what} | {verdict} | {delta} | {ratio} | {s['finding'] or '–'} |")
-    if len(summaries) > MAX_ROWS:
-        out.append("")
-        out.append(f"Showing the latest {MAX_ROWS} of {len(summaries)}.")
+        what = e.get("what_it_is", "") + (f"<br><sub>{s['category']}</sub>" if s["category"] else "")
+        delta = f"{s['delta']:+.1f}" if s["delta"] is not None else "–"
+        ratio = f"{s['ratio']:.1f}x" if s["ratio"] else "–"
+        out.append(f"| {link(e)} | {against} | {what} | {verdict} | {delta} | {ratio} | {e.get('finding') or '–'} |")
+    if len(rows) > MAX_ROWS:
+        out += ["", f"Showing the latest {MAX_ROWS} of {len(rows)}."]
+    return "\n".join(out)
+
+
+def pitch_table(rows: list[dict]) -> str:
+    if not rows:
+        return "_None yet._"
+    out = ["| Skill | What it is | Did the job | Claims | Pitch | Biggest finding |",
+           "|---|---|---|---|---|---|"]
+    for s in rows[:MAX_ROWS]:
+        e, c = s["e"], s["counts"]
+        what = e.get("what_it_is", "") + (f"<br><sub>{s['category']}</sub>" if s["category"] else "")
+        job = f"{s['score']:.1f} / 10" if s["score"] is not None else "–"
+        claims = " ".join(f"{CLAIM_ICON[k]} {c[k]}" for k in hub_charts.CLAIM_ORDER if c[k]) or "–"
+        label = f"**{s['label']}**" + ("<br><sub>claims checked after the run</sub>" if s["after"] else "")
+        out.append(f"| {link(e)} | {what} | {job} | {claims} | {label} | {e.get('pitch_finding') or '–'} |")
+    if len(rows) > MAX_ROWS:
+        out += ["", f"Showing the latest {MAX_ROWS} of {len(rows)}."]
     return "\n".join(out)
 
 
 def main() -> None:
-    with open(find_csv(), newline="") as f:
-        rows = [r for r in csv.DictReader(f) if any(v.strip() for v in r.values())]
-    skills_csv = HUB / "data" / "skills.csv"
-    skills = {}
-    if skills_csv.exists():
-        with open(skills_csv, newline="") as f:
-            skills = {r["skill"].strip(): r for r in csv.DictReader(f)}
-    summaries = summarise(rows, skills)
-    missing = [s["skill"] for s in summaries if not s["finding"]]
-    if missing:
-        print(f"warning: add a row to data/skills.csv for: {', '.join(missing)}")
+    results = read_csv(find_results())
+    experiments = read_csv(HUB / "data" / "experiments.csv")
+    claims = read_csv(HUB / "data" / "claims.csv")
+    h2h, pitch = build(results, experiments, claims)
 
-    st = stats(summaries)
-    points = [dict(skill=s["skill"], delta=s["delta"], ratio=s["ratio"], verdict=s["verdict"])
-              for s in summaries if not s["solo"] and s["delta"] is not None and s["ratio"]]
+    vanilla = [s for s in h2h if s["e"]["mode"] == "ab-vanilla" and s["verdict"]]
+    pitched = [s for s in pitch if s["label"] in BUCKET]
+    stats = dict(tested=len({e["skill"] for e in experiments}), compared=len(vanilla),
+                 counts={k: sum(1 for s in vanilla if s["verdict"] == k) for k in ("helped", "no difference", "hurt")},
+                 pitched=len(pitched),
+                 pitch={k: sum(1 for s in pitched if BUCKET[s["label"]] == k) for k in hub_charts.PITCH_BUCKETS})
+    points = [dict(skill=s["e"]["skill"], delta=s["delta"], ratio=s["ratio"], verdict=s["verdict"])
+              for s in vanilla if s["delta"] is not None and s["ratio"]]
+    meter = [dict(skill=s["e"]["skill"], label=s["label"], counts=s["counts"]) for s in pitch if sum(s["counts"].values())]
+
     images = HUB / "images"
     images.mkdir(exist_ok=True)
     for name, theme in hub_charts.THEMES.items():
-        (images / f"scoreboard-{name}.svg").write_text(hub_charts.scoreboard(st, theme))
+        (images / f"scoreboard-{name}.svg").write_text(hub_charts.scoreboard(stats, theme))
         (images / f"quality-tokens-{name}.svg").write_text(hub_charts.quality_vs_tokens(points, theme))
+        (images / f"hype-meter-{name}.svg").write_text(hub_charts.hype_meter(meter, theme))
 
     readme = HUB / "README.md"
-    head, rest = readme.read_text().split(START, 1)
-    _, tail = rest.split(END, 1)
-    readme.write_text(f"{head}{START}\n\n{build_table(summaries)}\n\n{END}{tail}")
-    print(f"Hub rebuilt: {st['tested']} skill(s), {len(rows)} result row(s).")
+    text = readme.read_text()
+    for marker, table in (("HEAD2HEAD", h2h_table(h2h)), ("PITCH", pitch_table(pitch))):
+        start, end = f"<!-- {marker}:START -->", f"<!-- {marker}:END -->"
+        head, rest = text.split(start, 1)
+        _, tail = rest.split(end, 1)
+        text = f"{head}{start}\n\n{table}\n\n{end}{tail}"
+    readme.write_text(text)
+    print(f"Hub rebuilt: {stats['tested']} skill(s), {len(h2h)} head-to-head, {len(pitch)} pitch check(s), "
+          f"{len(claims)} claim(s).")
 
 
 if __name__ == "__main__":
