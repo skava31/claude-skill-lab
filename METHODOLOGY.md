@@ -44,6 +44,8 @@ isn't tested.
 - **Clean slate:** both arms switch off everything personal on the machine (global
   instructions, personal skills, plugins, MCP servers), using project-local settings only.
   Anthropic's built-in skills stay on. The only difference between the arms is the skill.
+  If I already have the tested skill installed globally, that copy is moved aside for the
+  experiment and put back afterwards, so it can't shadow the test copy or run in the vanilla arm.
 - Both arms run on the same model, same day, same machine.
 
 ## Scoring
@@ -51,17 +53,21 @@ isn't tested.
 Judging happens in a **separate session** from the ones that did the work — a session grading
 its own output is worthless. Two builds can look the same and differ a lot underneath, so the
 judge reads the code, runs the tests itself and uses the app, then scores each arm against a
-**weighted rubric for the experiment's category**. For app-building:
+**weighted rubric for the experiment's category**. Each criterion is scored 0-10, and the
+weighted sum is the AI score. There are seven categories:
 
-| Criterion | Weight |
-|---|---|
-| Works end to end | 25% |
-| Code structure | 15% |
-| Correctness and data safety | 15% |
-| Input validation and security | 10% |
-| Tests (exist, pass, cover failure paths) | 20% |
-| UI and UX | 10% |
-| Process | 5% |
+| Category | For skills that… | Criteria (weight) |
+|---|---|---|
+| App building | build an app from a request | Works end to end 25, tests 20, code structure 15, correctness and data safety 15, input validation and security 10, UI and UX 10, process 5 |
+| Dev workflow | change how the coding agent works | Task solved on hidden tests 30, stays in scope (diff size) 20, code quality 15, tests that catch the bug 15, the method it promises actually ran 15, wrong turns 5 |
+| Finance | plan trades, model a company, size a raise | Numbers right when the judge recomputes them 35, no made-up data 20, reproducible 15, risk flags 15, useful to a reader 15 |
+| Media making | make videos, motion graphics or images | Plays and matches the spec (ffprobe) 25, looks good (blind frames) 25, follows the brief 20, craft 15, checks its own output 10, wrong turns 5 |
+| Media analysis | take videos apart | Accuracy against labelled clips 45, matches its published numbers 20, usable report 20, honest about doubt 10, wrong turns 5 |
+| Writing | write posts, profiles, resumes | Reads well (blind) 30, no made-up facts 25, fits the brief and voice 20, fits the platform 15, doesn't read as AI 10 |
+| Sales and commerce | find leads, write outreach, sell items | Leads real and on target 30, evidence quoted exactly 20, outreach quality 20, keeps its own rules 20, wrong turns 10 |
+
+Tasks use made-up companies, people and briefs, or the skill's own sample data, so every
+number and fact can be checked against a source.
 
 Time and tokens are reported next to the score, not inside it: a better build that takes 10x
 the tokens is a tradeoff to show, not a hidden penalty.
@@ -73,6 +79,17 @@ score and the pitch label carry the result.
 
 A **human rating** (**Yay** or **Nay** per arm: would I ship this build?) plus a short note is added after my own review of the outputs and the screen
 recording. Where the AI score and the human call disagree (say a high AI score but a Nay), that disagreement is itself a finding.
+
+### Flags
+
+Before a run, the skill's code is read for anything it can do outside its folder: post, send,
+log in, spend, or write elsewhere on the machine. That list is published as **flags**. The skill
+is then tested as it is, with one exception: no paid API keys are supplied, so paid-only steps
+are skipped. The write-up says which flags actually happened in the run, with evidence. Flags
+sit next to the score, not inside it.
+
+Real people and businesses that a skill finds or contacts are anonymised before anything is
+published.
 
 ## Pitch check
 
