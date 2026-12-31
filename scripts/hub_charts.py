@@ -50,13 +50,14 @@ def scoreboard(stats: dict, t: dict) -> str:
     """Three number tiles, the head-to-head win meter and the pitch meter (counts, not percentages)."""
     n, wins, pitch = stats["tested"], stats["counts"], stats["pitch"]
     tiles = [("Skills tested", str(n)),
-             ("Beat vanilla Claude Code", f"{wins['helped']} of {stats['compared']}"),
-             ("Lived up to its pitch", f"{pitch['lived up']} of {stats['pitched']}")]
+             ("Beat vanilla", f"{wins['helped']} of {stats['compared']}"),
+             ("Lived up to its pitch", f"{pitch['lived up']} of {stats['pitched']}"),
+             ("Worth installing", f"{stats['worth']} of {stats['called']}")]
     W, H = 680, 252
     body = []
     for i, (label, value) in enumerate(tiles):
-        x = i * 232
-        body.append(f'<rect x="{x}" y="0" width="216" height="78" rx="8" fill="{t["tile"]}"/>')
+        x = i * 172
+        body.append(f'<rect x="{x}" y="0" width="164" height="78" rx="8" fill="{t["tile"]}"/>')
         body.append(f'<text x="{x+16}" y="28" font-size="13" fill="{t["t2"]}">{escape(label)}</text>')
         body.append(f'<text x="{x+16}" y="62" font-size="26" font-weight="600" fill="{t["t1"]}">{escape(value)}</text>')
     body.append(f'<text x="0" y="112" font-size="13" fill="{t["t2"]}">Head-to-head: did the skill beat vanilla Claude Code?</text>')
@@ -65,7 +66,8 @@ def scoreboard(stats: dict, t: dict) -> str:
     _meter(body, 208, pitch, PITCH_BUCKETS, PITCH_COLOURS, t, W)
     aria = (f"{n} skills tested. Beat vanilla Claude Code in {wins['helped']} of {stats['compared']} head-to-head tests "
             f"(no difference {wins['no difference']}, hurt {wins['hurt']}). Lived up to its pitch in "
-            f"{pitch['lived up']} of {stats['pitched']} (mixed {pitch['mixed']}, hype {pitch['hype']}).")
+            f"{pitch['lived up']} of {stats['pitched']} (mixed {pitch['mixed']}, hype {pitch['hype']}). "
+            f"Worth installing: {stats['worth']} of {stats['called']}.")
     return _svg(W, H + 20, aria, body)
 
 

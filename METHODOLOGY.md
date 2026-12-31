@@ -20,6 +20,12 @@ the outcome?** The design borrows the basics of a controlled trial.
   and the vanilla arm (vanilla Claude Code, no skill) is told to use no skills, plugins or MCP
   servers at all.
 
+## Picking skills
+
+Skills are picked for being popular (stars counted on the day of the test), for making claims
+that can be tested, and for installing inside their own folder. A skill that can't be kept local
+isn't tested.
+
 ## Isolation rules
 
 - Skills are installed **project-locally** (`.claude/skills/` inside the arm folder), never
@@ -73,9 +79,41 @@ Does the skill do what its own README says? Every experiment answers this, head-
 3. **The judge rates each claim** ✅ held, ⚠️ partly, ❌ didn't hold or ➖ couldn't test, with one
    sentence of measured evidence: installed files, test runs, transcripts, `file:line`. What the
    model or the skill says about itself doesn't count.
-4. **The pitch label** averages the testable claims (held 1, partly 0.5, didn't 0): 0.9 or more
+4. **The claims are published before the run.** The list goes to the experiment repo first, so
+   its commit time shows nothing was changed after seeing the results.
+5. **A ❌ needs evidence anyone can check:** a `file:line`, or a tally under `evidence/` in the
+   experiment repo (for example tool calls per agent, counted from the transcripts). Otherwise a
+   second run has to confirm it, or the claim is rated ⚠️ or ➖ instead.
+6. **The pitch label** averages the testable claims (held 1, partly 0.5, didn't 0): 0.9 or more
    is Real, 0.7 Mostly real, 0.4 Mixed, 0.2 Mostly hype, below that Hype. Fewer than two testable
    claims is "Not enough to tell". Claims picked after a run are marked that way.
+
+## Worth it?
+
+Every experiment ends with one call for the reader:
+
+- **Install it:** it did the job well, its pitch is Real or Mostly real, and the footprint fits
+  what it gives.
+- **Steal the habit:** something it does is worth copying, but not worth installing the skill
+  for.
+- **Skip it:** neither.
+
+The footprint is measured right after the install, before any run: files added, size, and
+places outside the skill's folder it wrote to or tried to.
+
+## Blind judging
+
+In a head-to-head, [`scripts/blind.py`](scripts/blind.py) copies the two builds as `build-x` and
+`build-y` in random order, without the skill's files or the run summaries. The judge scores everything except
+process blind, writes those scores down, and only then opens the key. Blind scores aren't
+changed afterwards. The script also lists anything left in the code that could give a build
+away, and the judge notes it.
+
+## Right of reply and corrections
+
+Before a Mostly hype or Hype label goes into a video, the skill's author gets a short, neutral
+note with the evidence and at least 7 days to reply. Replies are linked in the write-up. Every
+change to a published result goes in [CORRECTIONS.md](CORRECTIONS.md).
 
 ## What gets recorded
 
