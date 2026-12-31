@@ -109,10 +109,14 @@ flowchart LR
   changes, and no session can see another.
 - Every folder starts clean: my personal settings, skills and plugins are switched off, so the
   skill is the only difference.
-- The judge scores each build against a rubric for that kind of task. For app builds that's:
-  does it work, code structure, data safety, input checks, tests, UI and process. In a
+- The judge scores each build against a rubric for that kind of task: app building, dev
+  workflow, finance, media making, media analysis, writing, or sales and commerce. Numbers are
+  recomputed, facts traced to a source, videos measured, tests rerun. In a
   head-to-head it scores blind first: it gets the two builds as "x" and "y", without the skill's
   files, and only learns which is which before scoring process.
+- Anything the skill can do beyond its folder (post, send, log in, spend) is listed as a flag
+  before the run, and the write-up says which ones happened. Real people it finds are
+  anonymised.
 - A claim only gets ❌ if the evidence is in the write-up for anyone to check.
 - Time and tokens come from the session logs, never from what the model says about itself.
 - Every step and rule is in [METHODOLOGY.md](METHODOLOGY.md). What's next is in
