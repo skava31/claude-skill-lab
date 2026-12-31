@@ -41,8 +41,8 @@ another skill, and on their own against their pitch.**
 
 ## Pitch checks
 
-**One skill in, and its pitch didn't hold up: ruflo won the head-to-head, but its swarm never
-did the work.**
+**One skill in, and its pitch mostly held: ruflo's swarm memory and vote work when asked for,
+but they sit on top of Claude Code's own sub-agents.**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/hype-meter-dark.svg">
@@ -53,9 +53,7 @@ did the work.**
 
 | Skill | Score | Claims held | Pitch | Worth it? | Footprint | Biggest finding |
 |---|:-:|:-:|---|---|---|---|
-| [ruflo](https://github.com/skava31/skill-lab-ruflo)&nbsp;<sub>85.6k&nbsp;⭐</sub> | 8.1 | 0&nbsp;of&nbsp;3 | Mostly&nbsp;hype\* | 💡 Steal the habit | 262 files,<br>6 global writes | Its swarm never did the work; Claude Code's own sub-agents did |
-
-<sub>\* Claims checked after the run, not written down before it.</sub>
+| [ruflo](https://github.com/skava31/skill-lab-ruflo)&nbsp;<sub>85.6k&nbsp;⭐</sub> | 8.1 | 2&nbsp;of&nbsp;4 | Mostly&nbsp;real | 💡 Steal the habit | 262 files,<br>6 global writes | Its swarm memory and vote work when asked for, but wrap Claude Code's own sub-agents |
 
 <!-- PITCH:END -->
 

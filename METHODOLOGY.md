@@ -120,8 +120,9 @@ change to a published result goes in [CORRECTIONS.md](CORRECTIONS.md).
 Per arm, per run: date, skill repo + commit SHA, mode, arm, model, prompt, measured
 wall-clock duration in seconds (read from the session transcript, from the run prompt to the end
 of that turn, so skill overhead is included and the model never self-reports it), whether the skill
-actually fired, total and output tokens, AI rating + summary, verdict, human rating +
-notes, and the one clip-worthy moment for the video.
+actually fired, total and output tokens, AI rating + summary, verdict, pitch label, Worth it?
+call, human rating + notes, and the one clip-worthy moment for the video. A pitch run gets its
+own row.
 
 ## Tokens
 

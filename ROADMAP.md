@@ -21,7 +21,7 @@ What this lab is building, roughly in order. Checked items are live.
 - [x] Worth it? call, footprint and stars for every skill
 - [x] Blind judging for head-to-head tests ([`scripts/blind.py`](scripts/blind.py))
 - [x] Corrections log and right of reply
-- [ ] ruflo: a proper pitch run, with the claims published first
+- [x] ruflo: a proper pitch run, with the claims published first (Mostly real)
 - [ ] First skill vs skill head-to-head
 - [ ] First solo pitch check with claims written down before the run
 - [ ] GitHub Action that rebuilds the leaderboard on push
@@ -42,8 +42,8 @@ What this lab is building, roughly in order. Checked items are live.
       repo
 - [ ] Links between videos and repos: a "Watch the video" line at the top of each experiment
       README, a channel link here, and a link back to the repo in each video's description
-- [ ] ruflo: send its author a right-of-reply note at least 7 days before the ruflo video goes
-      out, and link any reply
+- [ ] ruflo: optionally send its author a note before the ruflo video goes out, and link any
+      reply (not required now: the pitch label is Mostly real, not Mostly hype)
 
 ## Profile
 
