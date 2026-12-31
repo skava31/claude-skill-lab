@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="680" height="104" viewBox="0 0 680 104" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" role="img" aria-label="Claims per skill: ruflo Mostly real: 2 held, 2 partly, 0 didn&#x27;t hold, 0 couldn&#x27;t test">
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="104" viewBox="0 0 680 104" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" role="img" aria-label="Claims per skill: ruflo Mostly real: 2 held, 2 partly, 0 didn&#x27;t hold, 0 out of scope">
 <rect x="0" y="4" width="10" height="10" rx="2" fill="#0aac23"/>
 <text x="16" y="13" font-size="12" fill="#efefef">Held</text>
 <rect x="72" y="4" width="10" height="10" rx="2" fill="#fbb315"/>
@@ -6,7 +6,7 @@
 <rect x="158" y="4" width="10" height="10" rx="2" fill="#dc3c3d"/>
 <text x="174" y="13" font-size="12" fill="#efefef">Didn't hold</text>
 <rect x="279" y="4" width="10" height="10" rx="2" fill="#878787"/>
-<text x="295" y="13" font-size="12" fill="#efefef">Couldn't test</text>
+<text x="295" y="13" font-size="12" fill="#efefef">Out of scope</text>
 <text x="0" y="52" font-size="13" font-weight="600" fill="#efefef">ruflo</text>
 <text x="0" y="67" font-size="12" fill="#9c9c9c">Mostly real</text>
 <rect x="190.0" y="44" width="243.0" height="22" rx="4" fill="#0aac23"/>

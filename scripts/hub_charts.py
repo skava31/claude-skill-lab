@@ -15,9 +15,9 @@ THEMES = {
 VERDICT_COLOURS = {"helped": "#0aac23", "no difference": "#878787", "hurt": "#dc3c3d"}
 PITCH_BUCKETS = ("lived up", "mixed", "hype")  # Real + Mostly real / Mixed / Mostly hype + Hype
 PITCH_COLOURS = {"lived up": "#0aac23", "mixed": "#fbb315", "hype": "#dc3c3d"}
-CLAIM_ORDER = ("held", "partly", "didnt", "untested")
-CLAIM_COLOURS = {"held": "#0aac23", "partly": "#fbb315", "didnt": "#dc3c3d", "untested": "#878787"}
-CLAIM_LABELS = {"held": "Held", "partly": "Partly", "didnt": "Didn't hold", "untested": "Couldn't test"}
+CLAIM_ORDER = ("held", "partly", "didnt", "out-of-scope")
+CLAIM_COLOURS = {"held": "#0aac23", "partly": "#fbb315", "didnt": "#dc3c3d", "out-of-scope": "#878787"}
+CLAIM_LABELS = {"held": "Held", "partly": "Partly", "didnt": "Didn't hold", "out-of-scope": "Out of scope"}
 FONT = 'font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif"'
 
 
@@ -72,7 +72,7 @@ def scoreboard(stats: dict, t: dict) -> str:
 
 
 def hype_meter(rows: list[dict], t: dict) -> str:
-    """One stacked bar per skill: its claims split into held, partly, didn't hold and couldn't test."""
+    """One stacked bar per skill: its claims split into held, partly, didn't hold and out of scope (one prompt can't show it)."""
     W, LW, RH = 680, 190, 40
     H = 40 + RH * max(len(rows), 1) + 24
     body = []
