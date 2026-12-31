@@ -27,13 +27,14 @@ another skill, and on their own against their pitch.**
 
 <!-- HEAD2HEAD:START -->
 
-| Skill | Against | What it is | Verdict | Judge score vs opponent | Tokens vs opponent | Biggest finding |
-|---|---|---|---|---|---|---|
-| [ruflo](https://github.com/skava31/skill-lab-ruflo)<br><sub>85.6k ⭐</sub> | vanilla Claude Code | Multi-agent harness<br><sub>app building</sub> | ✅ Helped<br><sub>my call: Yay / Yay</sub> | +1.1 | 2.3x | Sturdier app with 3.5x the tests, but fewer features |
+| Skill | Against | Verdict | Score | Tokens | My call | Biggest finding |
+|---|---|---|:-:|:-:|:-:|---|
+| [ruflo](https://github.com/skava31/skill-lab-ruflo) | vanilla | ✅&nbsp;Helped | +1.1 | 2.3x | Yay&nbsp;/&nbsp;Yay | Sturdier app and 3.5x the tests, but fewer features |
 
 <!-- HEAD2HEAD:END -->
 
-- "Judge score vs opponent" is the skill's score out of 10 minus its opponent's.
+- "Score" is the skill's judge score out of 10 minus its opponent's. "Tokens" is how many
+  tokens it used compared with its opponent.
 - "My call" is whether I'd ship each build: skill first, then its opponent.
 - The chart only shows tests against vanilla Claude Code. Skill vs skill results are in the
   table.
@@ -50,19 +51,22 @@ did the work.**
 
 <!-- PITCH:START -->
 
-| Skill | What it is | Did the job | Claims | Pitch | Worth it? | Biggest finding |
-|---|---|---|---|---|---|---|
-| [ruflo](https://github.com/skava31/skill-lab-ruflo)<br><sub>85.6k ⭐</sub> | Multi-agent harness<br><sub>app building</sub> | 8.1 / 10 | ⚠️ 2 ❌ 1 ➖ 1 | **Mostly hype**<br><sub>claims checked after the run</sub> | 💡 Steal the habit<br><sub>262 files, 6 global writes</sub> | Its swarm never did the work: Claude Code's own sub-agents did |
+| Skill | Score | Claims held | Pitch | Worth it? | Footprint | Biggest finding |
+|---|:-:|:-:|---|---|---|---|
+| [ruflo](https://github.com/skava31/skill-lab-ruflo)&nbsp;<sub>85.6k&nbsp;⭐</sub> | 8.1 | 0&nbsp;of&nbsp;3 | Mostly&nbsp;hype\* | 💡 Steal the habit | 262 files,<br>6 global writes | Its swarm never did the work; Claude Code's own sub-agents did |
+
+<sub>\* Claims checked after the run, not written down before it.</sub>
 
 <!-- PITCH:END -->
 
-- "Did the job" is the judge's score out of 10 for what the skill built.
-- "Claims" counts the skill's claims by result: ✅ held, ⚠️ partly, ❌ didn't hold, ➖ couldn't
-  test.
+- "Score" is the judge's score out of 10 for what the skill built. The ⭐ count next to each
+  skill is its GitHub stars on the day of the test.
+- "Claims held" counts the claims I could test that fully held. The hype meter above shows the
+  rest: partly held, didn't hold, or couldn't be tested.
 - The pitch label goes from Real to Hype, based on the claims I could test. Claims one run
   can't reach are shown but don't count.
-- "Worth it?" is the bottom line, with the install's footprint under it: files it added, and
-  places outside its folder it wrote to. Stars are counted on the day of the test.
+- "Worth it?" is the bottom line. "Footprint" is the files the install added and the places
+  outside its folder it wrote to.
 
 ## What keeps coming up
 

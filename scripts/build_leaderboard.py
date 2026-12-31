@@ -27,7 +27,7 @@ CLAIM_ICON = {"held": "✅", "partly": "⚠️", "didnt": "❌", "untested": "�
 CLAIM_SCORE = {"held": 1.0, "partly": 0.5, "didnt": 0.0}
 LABELS = ((0.9, "Real"), (0.7, "Mostly real"), (0.4, "Mixed"), (0.2, "Mostly hype"), (0.0, "Hype"))
 BUCKET = {"Real": "lived up", "Mostly real": "lived up", "Mixed": "mixed", "Mostly hype": "hype", "Hype": "hype"}
-WORTH_CELL = {"install": "✅ Install it", "steal": "💡 Steal the habit", "skip": "❌ Skip it"}
+WORTH_CELL = {"install": "✅ Install it", "steal": "💡 Steal the habit", "skip": "⛔ Skip it"}
 MAX_ROWS = 10
 
 
@@ -67,16 +67,7 @@ def pitch_label(claims: list[dict]) -> tuple[str, dict]:
 
 def link(e: dict) -> str:
     repo = e.get("repo") or f"skill-lab-{e['skill']}"
-    stars = f"<br><sub>{e['stars_at_test']} ⭐</sub>" if e.get("stars_at_test") else ""
-    return f"[{e['skill']}](https://github.com/{GITHUB_USER}/{repo}){stars}"
-
-
-def footprint(e: dict) -> str:
-    files, writes = e.get("files_added", ""), e.get("global_writes", "")
-    if not files and not writes:
-        return ""
-    parts = [f"{files} files" if files else "", f"{writes} global writes" if writes not in ("", "0") else "no global writes"]
-    return "<br><sub>" + ", ".join(p for p in parts if p) + "</sub>"
+    return f"[{e['skill']}](https://github.com/{GITHUB_USER}/{repo})"
 
 
 def build(results: list[dict], experiments: list[dict], claims: list[dict]):
@@ -117,24 +108,26 @@ def build(results: list[dict], experiments: list[dict], claims: list[dict]):
     return h2h, pitch
 
 
+def nb(text: str) -> str:
+    """Keep a short cell on one line, so the long finding column takes the wrapping."""
+    return text.replace(" ", "&nbsp;")
+
+
 def h2h_table(rows: list[dict]) -> str:
     if not rows:
         return "_None yet._"
-    out = ["| Skill | Against | What it is | Verdict | Judge score vs opponent | Tokens vs opponent | Biggest finding |",
-           "|---|---|---|---|---|---|---|"]
+    out = ["| Skill | Against | Verdict | Score | Tokens | My call | Biggest finding |",
+           "|---|---|---|:-:|:-:|:-:|---|"]
     for s in rows[:MAX_ROWS]:
         e = s["e"]
-        against = "vanilla Claude Code" if e["mode"] == "ab-vanilla" else e.get("opponent", "–")
+        against = "vanilla" if e["mode"] == "ab-vanilla" else e.get("opponent", "–")
         if e["mode"] == "ab-vanilla":
             verdict = VERDICT_CELL.get(s["verdict"], "Pending")
         else:
             verdict = {"won": "🏆 Won", "tie": "➖ Tie", "lost": "Lost"}.get(s["verdict"], "Pending")
-        if s["human"]:
-            verdict += f"<br><sub>my call: {s['human']}</sub>"
-        what = e.get("what_it_is", "") + (f"<br><sub>{s['category']}</sub>" if s["category"] else "")
         delta = f"{s['delta']:+.1f}" if s["delta"] is not None else "–"
         ratio = f"{s['ratio']:.1f}x" if s["ratio"] else "–"
-        out.append(f"| {link(e)} | {against} | {what} | {verdict} | {delta} | {ratio} | {e.get('finding') or '–'} |")
+        out.append(f"| {link(e)} | {nb(against)} | {nb(verdict)} | {delta} | {ratio} | {nb(s['human'] or '–')} | {e.get('finding') or '–'} |")
     if len(rows) > MAX_ROWS:
         out += ["", f"Showing the latest {MAX_ROWS} of {len(rows)}."]
     return "\n".join(out)
@@ -143,16 +136,23 @@ def h2h_table(rows: list[dict]) -> str:
 def pitch_table(rows: list[dict]) -> str:
     if not rows:
         return "_None yet._"
-    out = ["| Skill | What it is | Did the job | Claims | Pitch | Worth it? | Biggest finding |",
-           "|---|---|---|---|---|---|---|"]
+    out = ["| Skill | Score | Claims held | Pitch | Worth it? | Footprint | Biggest finding |",
+           "|---|:-:|:-:|---|---|---|---|"]
+    notes = False
     for s in rows[:MAX_ROWS]:
         e, c = s["e"], s["counts"]
-        what = e.get("what_it_is", "") + (f"<br><sub>{s['category']}</sub>" if s["category"] else "")
-        job = f"{s['score']:.1f} / 10" if s["score"] is not None else "–"
-        claims = " ".join(f"{CLAIM_ICON[k]} {c[k]}" for k in hub_charts.CLAIM_ORDER if c[k]) or "–"
-        label = f"**{s['label']}**" + ("<br><sub>claims checked after the run</sub>" if s["after"] else "")
-        worth = WORTH_CELL.get(e.get("worth_it", ""), "Pending") + footprint(e)
-        out.append(f"| {link(e)} | {what} | {job} | {claims} | {label} | {worth} | {e.get('pitch_finding') or '–'} |")
+        testable = c["held"] + c["partly"] + c["didnt"]
+        held = nb(f"{c['held']} of {testable}") if testable else "–"
+        score = f"{s['score']:.1f}" if s["score"] is not None else "–"
+        label = nb(s["label"]) + ("\\*" if s["after"] else "")
+        notes = notes or s["after"]
+        files, writes = e.get("files_added", ""), e.get("global_writes", "")
+        foot = f"{files} files,<br>{writes} global writes" if files else "–"
+        stars = f"&nbsp;<sub>{nb(e['stars_at_test'] + ' ⭐')}</sub>" if e.get("stars_at_test") else ""
+        out.append(f"| {link(e)}{stars} | {score} | {held} | {label} | "
+                   f"{WORTH_CELL.get(e.get('worth_it', ''), 'Pending')} | {foot} | {e.get('pitch_finding') or '–'} |")
+    if notes:
+        out += ["", "<sub>\\* Claims checked after the run, not written down before it.</sub>"]
     if len(rows) > MAX_ROWS:
         out += ["", f"Showing the latest {MAX_ROWS} of {len(rows)}."]
     return "\n".join(out)
