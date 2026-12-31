@@ -7,10 +7,13 @@ the outcome?** The design borrows the basics of a controlled trial.
 
 - **Unit of study**: one published Claude Code skill repo, pinned at a specific commit SHA.
 - **Modes**:
-  - **A/B** — two arms with identical starting state. The skill is installed project-locally
-    in the `with-skill/` arm only. The same prompt runs in both arms in parallel sessions.
-  - **Solo** — no vanilla arm; used when the skill's value is absolute rather than comparative
-    (e.g. "can it do the thing at all").
+  - **A/B (head-to-head)** — two arms with identical starting state, except what's installed.
+    The same prompt runs in both arms in parallel sessions. The opponent is either **vanilla
+    Claude Code** (the skill in `with-skill/`, nothing in `without-skill/`) or **another skill
+    repo** (one skill in each arm, both cleaned the same way).
+  - **Solo** — one session, no comparison. The questions are whether the skill did the job
+    (scored on the category rubric) and whether it lived up to its pitch.
+- **Every experiment gets a pitch check**, in either mode (see *Pitch check* below).
 - **The prompt** is written once and recorded verbatim before the run. Both arms get the same
   task line and the same run rules; only one line differs. The with-skill arm is told to use the
   skill's full workflow (a pilot showed a skill can sit unused otherwise, which tests nothing),
@@ -49,10 +52,30 @@ Time and tokens are reported next to the score, not inside it: a better build th
 the tokens is a tradeoff to show, not a hidden penalty.
 
 The judge writes a ≤3-sentence summary per arm and one verdict with the single biggest reason:
-**`skill helped` / `skill hurt` / `no difference`**.
+**`skill helped` / `skill hurt` / `no difference`** against vanilla Claude Code, or
+**`<a> won` / `<b> won` / `tie`** for skill vs skill. Solo runs have no verdict line: the job
+score and the pitch label carry the result.
 
 A **human rating** (**Yay** or **Nay** per arm: would I ship this build?) plus a short note is added after my own review of the outputs and the screen
 recording. Where the AI score and the human call disagree (say a high AI score but a Nay), that disagreement is itself a finding.
+
+## Pitch check
+
+Does the skill do what its own README says? Every experiment answers this, head-to-head or solo.
+
+1. **Before the run**, I quote the skill's 3 to 5 biggest claims word for word, linked at the
+   pinned commit. For each one I write down the test, what counts as "held", and what will
+   cover it: the main run, a short extra pitch run, or nothing (it needs many sessions, scale or
+   a benchmark rig, or it's pure marketing).
+2. **The main task is picked for the category first.** It is never bent towards the skill's
+   claims, or the head-to-head would be rigged. If some claims need a different task, a separate
+   pitch run handles just those, after the head-to-head is done.
+3. **The judge rates each claim** ✅ held, ⚠️ partly, ❌ didn't hold or ➖ couldn't test, with one
+   sentence of measured evidence: installed files, test runs, transcripts, `file:line`. What the
+   model or the skill says about itself doesn't count.
+4. **The pitch label** averages the testable claims (held 1, partly 0.5, didn't 0): 0.9 or more
+   is Real, 0.7 Mostly real, 0.4 Mixed, 0.2 Mostly hype, below that Hype. Fewer than two testable
+   claims is "Not enough to tell". Claims picked after a run are marked that way.
 
 ## What gets recorded
 
